@@ -8,7 +8,7 @@ All audio processing and transcription take place on your own PC. No cloud-based
 
 ## Application Preview
 
-![SDR-Transcriber Main Window](screenshots/main-window.png)
+![SDR-Transcriber Main Window](screenshotsmain-window.png)
 
 ## Quick Start — Windows
 
