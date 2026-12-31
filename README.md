@@ -68,7 +68,7 @@ Radio monitoring, recording, and redistribution laws vary by jurisdiction. Users
 
 ## License
 
-Copyright (C) 2026 Joshwoos.
+Copyright (C) 2026 Josh Woosley.
 
 Released under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)**.
 
@@ -76,4 +76,4 @@ See the [LICENSE](LICENSE) file for full licensing terms.
 
 ## Credits
 
-Developed by **Josh**, with assistance from **Claude**, an AI assistant developed by Anthropic.
+Developed by **Josh Woosley**, with assistance from **Claude**, an AI assistant developed by Anthropic.
