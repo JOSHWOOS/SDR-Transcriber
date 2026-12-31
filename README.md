@@ -6,6 +6,10 @@ SDR-Transcriber monitors a designated folder for new SDR recordings (WAV or MP3)
 
 All audio processing and transcription take place on your own PC. No cloud-based transcription service is required.
 
+## Application Preview
+
+![SDR-Transcriber Main Window](screenshots/main-window.png)
+
 ## Quick Start — Windows
 
 **Requirements:** Windows 10/11 (64-bit)
