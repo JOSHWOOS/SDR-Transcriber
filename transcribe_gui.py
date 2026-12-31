@@ -302,8 +302,12 @@ class App:
 
     def open_logs(self):
         try:
-            os.startfile(self.log.get())
-        except (OSError, AttributeError) as e:
+            if sys.platform == "win32":
+                os.startfile(self.log.get())
+            else:
+                opener = "open" if sys.platform == "darwin" else "xdg-open"
+                subprocess.Popen([opener, self.log.get()])
+        except OSError as e:
             messagebox.showerror("Can't open folder", str(e))
 
     def close(self):
