@@ -4,7 +4,7 @@
 
 SDR-Transcriber monitors a designated folder for new SDR recordings (WAV or MP3), transcribes them locally using [faster-whisper](https://github.com/SYSTRAN/faster-whisper), and generates organized daily text logs by date and radio channel.
 
-All audio processing and transcription take place on your own PC. No cloud-based transcription service is required.
+All audio processing and transcription take place on your own PC. No cloud-based transcription service is required. 
 
 ## Application Preview
 
