@@ -9,7 +9,7 @@
 # warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 # See the LICENSE file for details.
 
-import importlib, importlib.util, json, os, pathlib, queue, re, site
+import importlib, importlib.util, itertools, json, os, pathlib, queue, re, site
 import subprocess, sys, threading, time
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
@@ -63,6 +63,7 @@ class App:
         self.worker = None
         self.model = None
         self.model_name = None
+        self.link_ids = itertools.count()
 
         try:
             saved = json.loads(SETTINGS.read_text(encoding="utf-8"))
@@ -111,6 +112,10 @@ class App:
         panel.grid(row=4, column=0, columnspan=3, sticky="nsew", padx=8)
         self.output = tk.Text(panel, wrap="word", state="disabled",
                               borderwidth=0, highlightthickness=1)
+        # Recording names are clickable links
+        self.output.tag_config("link", underline=True)
+        self.output.tag_bind("link", "<Enter>", lambda e: self.output.config(cursor="hand2"))
+        self.output.tag_bind("link", "<Leave>", lambda e: self.output.config(cursor=""))
         scroll = ttk.Scrollbar(panel, command=self.output.yview)
         self.output.config(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
@@ -186,6 +191,7 @@ class App:
         self.root.config(bg=bg)
         self.output.config(bg=field, fg=fg, selectbackground=select,
                            highlightbackground=button, highlightcolor=button)
+        self.output.tag_config("link", foreground="#6cb6ff" if dark else "#0a58ca")
         # The model drop-down list is a plain Tk listbox, styled separately
         popdown = self.root.tk.call("ttk::combobox::PopdownWindow", self.combo)
         self.root.tk.call(f"{popdown}.f.l", "configure", "-background", field,
@@ -270,7 +276,7 @@ class App:
                             when = time.strftime("%Y-%m-%d %H:%M:%S",
                                                  time.localtime(mtime))
                             line = f"{when} | {audio.stem} | {text}"
-                            say("line", line)
+                            say("call", (when, audio, text))
                             with log_path(audio, log_dir).open("a", encoding="utf-8") as f:
                                 f.write(line + "\n")
                         seen.add(audio)
@@ -289,24 +295,53 @@ class App:
                 self.output.insert("end", msg + "\n")
                 self.output.see("end")
                 self.output.config(state="disabled")
+            elif kind == "call":
+                self.add_call(*msg)
             else:
                 self.status.set(msg)
                 if kind == "done":
                     self.set_running(False)
         self.root.after(200, self.poll)
 
+    def add_call(self, when, audio, text):
+        tag = f"rec{next(self.link_ids)}"
+        self.output.tag_bind(tag, "<Button-1>", lambda e, a=audio: self.play(a))
+        self.output.config(state="normal")
+        self.output.insert("end", f"{when} | ")
+        self.output.insert("end", audio.stem, ("link", tag))
+        self.output.insert("end", f" | {text}\n")
+        self.output.see("end")
+        self.output.config(state="disabled")
+
+    def play(self, audio):
+        if not audio.is_file():
+            messagebox.showwarning("Recording not found",
+                                   f"The recording was moved or deleted:\n{audio}")
+            return
+        try:
+            self.open_path(audio)
+        except OSError as e:
+            messagebox.showerror("Can't play recording", str(e))
+
+    def open_path(self, path):
+        # Opens a file or folder with the system's default program
+        if sys.platform == "win32":
+            os.startfile(path)
+        else:
+            opener = "open" if sys.platform == "darwin" else "xdg-open"
+            subprocess.Popen([opener, str(path)])
+
     def clear(self):
         self.output.config(state="normal")
         self.output.delete("1.0", "end")
+        for tag in self.output.tag_names():
+            if tag.startswith("rec"):
+                self.output.tag_delete(tag)
         self.output.config(state="disabled")
 
     def open_logs(self):
         try:
-            if sys.platform == "win32":
-                os.startfile(self.log.get())
-            else:
-                opener = "open" if sys.platform == "darwin" else "xdg-open"
-                subprocess.Popen([opener, self.log.get()])
+            self.open_path(self.log.get())
         except OSError as e:
             messagebox.showerror("Can't open folder", str(e))
 
